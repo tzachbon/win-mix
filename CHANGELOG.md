@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/tzachbon/win-mix/compare/v1.3.0...v1.4.0) (2026-12-19)
+
+
+### Features
+
+* add an option to open the mixer at Windows sign-in ([#29](https://github.com/tzachbon/win-mix/issues/29)) ([948939a](https://github.com/tzachbon/win-mix/commit/948939a47526cdf817bf523cd1ff89f0a70a7df5))
+
 ## [1.3.0](https://github.com/tzachbon/win-mix/compare/v1.2.2...v1.3.0) (2026-10-23)
 
 
