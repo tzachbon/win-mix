@@ -39,6 +39,7 @@ internal static class GestureTests
         await KeyboardPreferencesPersistSafely();
         MixRulesRemainDeterministic();
         StartupApprovalIsConservative();
+        StartupWindowPreference();
         KeyboardInputTests.Run();
         KeyboardEditorTests.Run();
         Console.WriteLine("Gesture state machine checks passed.");
@@ -473,6 +474,32 @@ internal static class GestureTests
         Is(0f, MixRules.Clamp(-1), "clamp floors at zero");
         Is(1f, MixRules.Clamp(2), "clamp caps at one");
         Throws<ArgumentOutOfRangeException>(() => MixRules.Clamp(float.NaN), "clamp rejects NaN");
+    }
+
+    private static void StartupWindowPreference()
+    {
+        var directory = Directory.CreateTempSubdirectory("mix-startup-");
+        string file = Path.Combine(directory.FullName, "settings.json");
+        try
+        {
+            File.WriteAllText(file, """{"Selected":1}""");
+            var preferences = Preferences.Load(file);
+            Is(false, preferences.ShouldOpenMixer(["--background"]), "upgrades keep tray startup");
+            Is(true, preferences.ShouldOpenMixer([]), "manual launch opens mixer");
+            Is(null, preferences.SetOpenMixerOnStartup(true, file), "save startup preference");
+            preferences = Preferences.Load(file);
+            Is(true, preferences.ShouldOpenMixer(["--background"]), "sign-in opens mixer after opt-in");
+            Is(1, preferences.Selected, "startup preference preserves selection");
+            Is(true, preferences.SetOpenMixerOnStartup(false, Path.Combine(file, "invalid")) != null, "report save failure");
+            Is(true, preferences.OpenMixerOnStartup, "failed save restores preference");
+            Is(null, preferences.SetOpenMixerOnStartup(false, file), "save tray startup");
+            Is(false, Preferences.Load(file).ShouldOpenMixer(["--background"]), "opt-out persists");
+            File.WriteAllText(file, """{"Selected":1,"OpenMixerOnStartup":"invalid"}""");
+            preferences = Preferences.Load(file);
+            Is(false, preferences.OpenMixerOnStartup, "invalid preference defaults off");
+            Is(1, preferences.Selected, "invalid preference preserves selection");
+        }
+        finally { directory.Delete(true); }
     }
 
     private static void StartupApprovalIsConservative()
