@@ -12,6 +12,7 @@ sealed class Preferences
     public Dictionary<string,string> AppChannels { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public int Selected { get; set; } = 2;
     public bool HasUsedShortcut { get; set; }
+    public bool OpenMixerOnStartup { get; set; }
     public KeyboardBindings Keyboard { get; set; } = KeyboardBindings.Default;
     public static string DirectoryPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Mix.Native");
     public static string FilePath => Path.Combine(DirectoryPath,"settings.json");
@@ -27,6 +28,8 @@ sealed class Preferences
             root.Remove(nameof(Keyboard));
             JsonNode? apps = root[nameof(AppChannels)]?.DeepClone();
             root.Remove(nameof(AppChannels));
+            if (root[nameof(OpenMixerOnStartup)]?.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False))
+                root.Remove(nameof(OpenMixerOnStartup));
             var p = root.Deserialize<Preferences>();
             if (p?.Bindings is not null)
             {
@@ -138,6 +141,20 @@ sealed class Preferences
             return $"Saved, but could not activate keyboard bindings: {error.Message}";
     }
     }
+    public bool ShouldOpenMixer(string[] args) => OpenMixerOnStartup || !args.Contains("--background");
+
+    public string? SetOpenMixerOnStartup(bool enabled, string? path = null)
+    {
+        bool previous = OpenMixerOnStartup;
+        OpenMixerOnStartup = enabled;
+        try { Save(path); return null; }
+        catch (Exception ex)
+        {
+            OpenMixerOnStartup = previous;
+            return "Could not save startup preference: " + ex.Message;
+        }
+    }
+
     const string RunKey="Software\\Microsoft\\Windows\\CurrentVersion\\Run";
     const string ApprovalKey="Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run";
     public static bool StartupEnabled

@@ -38,6 +38,7 @@ public sealed class MixerWindow : Window
     readonly Dictionary<string, AudioControls> sessions = new();
     readonly Dictionary<string, ComboBox> devicesByChannel = new();
     ToggleSwitch startupToggle = null!;
+    ToggleSwitch openMixerToggle = null!;
     KeyboardBindings activeKeyboardBindings = KeyboardBindings.Default;
     DeviceChoice[] devices = [];
     AudioState? state;
@@ -52,6 +53,7 @@ public sealed class MixerWindow : Window
     public event Action<string, string?>? DeviceChanged;
     public event Action<string, string>? AppChannelChanged;
     public event Action<bool>? StartupChanged;
+    public event Action<bool>? OpenMixerOnStartupChanged;
     public event Action? UpdateRequested;
     public event Action? UpdateCanceled;
 
@@ -185,6 +187,10 @@ public sealed class MixerWindow : Window
         AutomationProperties.SetName(startupToggle, "Start Win Mix with Windows");
         startupToggle.Toggled += (_, _) => { if (!rendering) StartupChanged?.Invoke(startupToggle.IsOn); };
         content.Children.Add(startupToggle);
+        openMixerToggle = new ToggleSwitch { Header = "Open mixer on startup", OffContent = "Off", OnContent = "On" };
+        AutomationProperties.SetName(openMixerToggle, "Open mixer on startup");
+        openMixerToggle.Toggled += (_, _) => { if (!rendering) OpenMixerOnStartupChanged?.Invoke(openMixerToggle.IsOn); };
+        content.Children.Add(openMixerToggle);
         var version = typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
         updatePanel = new UpdatePanel(version);
         updatePanel.UpdateRequested += () => UpdateRequested?.Invoke();
@@ -371,10 +377,14 @@ public sealed class MixerWindow : Window
         if (state is { } latest) Render(latest);
     }
 
-    public void SetStartupEnabled(bool enabled) => OnUi(() =>
+    public void SetStartupOptions(bool enabled, bool openMixer) => OnUi(() =>
     {
         rendering = true;
-        try { startupToggle.IsOn = enabled; }
+        try
+        {
+            startupToggle.IsOn = enabled;
+            openMixerToggle.IsOn = openMixer;
+        }
         finally { rendering = false; }
     });
 

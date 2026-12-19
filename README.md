@@ -2,7 +2,9 @@
 
 Win Mix is a native Windows tray mixer for SteelSeries Sonar Gaming, Chat and Media outputs, plus a selected headset master output. It runs on Windows 10 version 2004 or newer, x64.
 
-Download the per-user installer from the [latest release](https://github.com/tzachbon/win-mix/releases/latest). Releases include a SHA-256 checksum. The installer includes the application runtimes and does not require developer tools. Start with Windows is enabled on first installation; later installs preserve the existing choice. Uninstall from Windows Settings > Apps > Installed apps.
+Download the per-user installer from the [latest release](https://github.com/tzachbon/win-mix/releases/latest). Releases include a SHA-256 checksum. The installer includes the application runtimes and does not require developer tools. Uninstall from Windows Settings > Apps > Installed apps.
+
+**Start with Windows** is enabled on first installation. Win Mix starts in the tray by default. Turn on **Open mixer on startup** in Settings to show the mixer when you sign in. Updates preserve both choices.
 
 ![Win Mix mixer window showing Game, Chat, Media, headset master, and the app sessions panel.](docs/images/mixer.png)
 

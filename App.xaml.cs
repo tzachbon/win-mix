@@ -49,12 +49,13 @@ public partial class App : Application
         try { host.Start(); }
         catch (Exception ex) { OpenMixer(false); mixer!.SetError("Quick controls could not start: " + ex.Message); }
         audio.Refresh();
-        if (Environment.GetCommandLineArgs().Contains("--updated"))
+        var commandLine = Environment.GetCommandLineArgs();
+        if (commandLine.Contains("--updated"))
         {
             updates.MarkUpdated();
             OpenMixer(true);
         }
-        else if (!Environment.GetCommandLineArgs().Contains("--background")) OpenMixer(false);
+        else if (preferences.ShouldOpenMixer(commandLine)) OpenMixer(false);
     }
     void Queue(Action action) => dispatcher.TryEnqueue(() => { if (!exiting) action(); });
     void Update(AudioState value)
@@ -93,13 +94,18 @@ public partial class App : Application
             {
                 try { Preferences.SetStartup(enabled); }
                 catch (Exception ex) { mixer.SetError("Could not update startup: " + ex.Message); }
-                mixer.SetStartupEnabled(Preferences.StartupEnabled);
+                mixer.SetStartupOptions(Preferences.StartupEnabled, preferences.OpenMixerOnStartup);
+            };
+            mixer.OpenMixerOnStartupChanged += enabled =>
+            {
+                mixer.SetError(preferences.SetOpenMixerOnStartup(enabled) ?? "");
+                mixer.SetStartupOptions(Preferences.StartupEnabled, preferences.OpenMixerOnStartup);
             };
         }
         mixer.SetAppChannels(preferences.AppChannels);
         mixer.Update(state);
         mixer.SetShortcutUsed(preferences.HasUsedShortcut);
-        mixer.SetStartupEnabled(Preferences.StartupEnabled);
+        mixer.SetStartupOptions(Preferences.StartupEnabled, preferences.OpenMixerOnStartup);
         if (updates != null) mixer.SetUpdateState(updates.State);
         mixer.ShowSettings(settings);
         mixer.Activate();
